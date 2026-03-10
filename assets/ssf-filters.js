@@ -237,6 +237,9 @@
 					}
 
 					productGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+					// Re-initialize OxyExtras infinite scroll (binding is lost when we replace the grid)
+					reinitOxyExtrasInfiniteScroll();
 				}
 			})
 			.catch((err) => {
@@ -256,6 +259,22 @@
 				const url = new URL(this.href);
 				const page = url.searchParams.get('paged') || 1;
 				fetchProducts(parseInt(page, 10));
+			});
+		});
+	}
+
+	/**
+	 * Re-initialize OxyExtras infinite scroll after we replace the product grid.
+	 * The grid replacement removes the Infinite Scroll binding; this restores it.
+	 */
+	function reinitOxyExtrasInfiniteScroll() {
+		if (typeof window.jQuery === 'undefined' || typeof window.oxygen_init_infinitescroll !== 'function') {
+			return;
+		}
+		// Small delay so DOM has settled
+		requestAnimationFrame(() => {
+			requestAnimationFrame(() => {
+				window.oxygen_init_infinitescroll(window.jQuery);
 			});
 		});
 	}

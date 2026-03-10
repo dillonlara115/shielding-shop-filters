@@ -100,7 +100,8 @@ These are shareable and bookmarkable. The plugin reads the URL parameter on page
 - WooCommerce 5.0+
 - PHP 7.4+
 - Oxygen Builder 3.x / 4.x
-- No jQuery required
+- OxyExtras Infinite Scroller (Products List mode) — re-initializes after filter changes
+- jQuery is loaded as a dependency for OxyExtras infinite scroll re-init
 
 ## Troubleshooting
 
@@ -120,3 +121,8 @@ These are shareable and bookmarkable. The plugin reads the URL parameter on page
 **Pagination not working:**
 - The plugin creates a pagination container after the product grid if one doesn't exist
 - If using custom Oxygen pagination, you may need to adjust the `PAGINATION_SELECTORS` in the JS file
+
+**OxyExtras infinite scroll not loading more products:**
+- Ensure the Infinite Scroller component is set to "Products List" mode
+- The plugin re-initializes infinite scroll after each filter change; if it still fails, check the browser console for errors
+- Verify jQuery is loaded (required for the re-init)

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Shielding Shop Filters
  * Description: Lightweight AJAX product category filtering for WooCommerce + Oxygen Builder. Replaces FacetWP.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: SEO Succor
  * Requires PHP: 7.4
  * Requires at least: 5.8
@@ -28,7 +28,19 @@ class Shielding_Shop_Filters {
 		add_action( 'wp_ajax_ssf_filter_products', [ $this, 'ajax_filter_products' ] );
 		add_action( 'wp_ajax_nopriv_ssf_filter_products', [ $this, 'ajax_filter_products' ] );
 		add_action( 'pre_get_posts', [ $this, 'modify_main_query' ] );
+		add_filter( 'paginate_links', [ $this, 'add_filter_params_to_pagination' ] );
 		add_shortcode( 'ssf_category_filters', [ $this, 'render_filter_shortcode' ] );
+	}
+
+	/**
+	 * Add _product_categories to pagination links on shop when filters are active.
+	 * Ensures OxyExtras infinite scroll loads filtered results on initial page load.
+	 */
+	public function add_filter_params_to_pagination( $link ) {
+		if ( ! is_shop() || empty( $_GET['_product_categories'] ) ) {
+			return $link;
+		}
+		return add_query_arg( '_product_categories', sanitize_text_field( $_GET['_product_categories'] ), $link );
 	}
 
 	/**
@@ -43,14 +55,14 @@ class Shielding_Shop_Filters {
 			'ssf-filters',
 			plugin_dir_url( __FILE__ ) . 'assets/ssf-filters.css',
 			[],
-'1.2.0'
-	);
+			'1.2.1'
+		);
 
-	wp_enqueue_script(
+		wp_enqueue_script(
 		'ssf-filters',
 		plugin_dir_url( __FILE__ ) . 'assets/ssf-filters.js',
-		[],
-		'1.2.0',
+		[ 'jquery' ],
+		'1.2.1',
 			true
 		);
 
@@ -320,16 +332,22 @@ class Shielding_Shop_Filters {
 
 		$html = ob_get_clean();
 
-		// Build pagination
+		// Build pagination (include filter params so OxyExtras infinite scroll loads filtered results)
 		$pagination = '';
 		if ( $query->max_num_pages > 1 ) {
-			$pagination = paginate_links( [
+			$pagination_args = [
 				'total'     => $query->max_num_pages,
 				'current'   => $paged,
 				'prev_text' => '&laquo;',
 				'next_text' => '&raquo;',
 				'type'      => 'list',
-			] );
+			];
+			if ( ! empty( $categories ) ) {
+				$pagination_args['add_args'] = [
+					'_product_categories' => implode( ',', $categories ),
+				];
+			}
+			$pagination = paginate_links( $pagination_args );
 		}
 
 		wp_reset_postdata();
